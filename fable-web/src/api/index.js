@@ -31,6 +31,7 @@ export const fablesAPI = {
 export const profileAPI = {
   getMe: () => api.get('/profile/me'),
   update: (data) => api.put('/profile/update', data),
+  getBadges: () => api.get('/profile/badges'),
 };
 
 export const discoverAPI = {

@@ -21,6 +21,7 @@ const Sidebar = () => {
         { path: '/dashboard', icon: '◆', label: 'Dashboard' },
         { path: '/add-fable', icon: '+', label: 'Add Fable' },
         { path: '/fables', icon: '☆', label: 'My Fables' },
+        { path: '/badges', icon: '◈', label: 'Badges' },
         { path: '/recommendations', icon: '◎', label: 'Discover' },
         { path: '/profile', icon: '○', label: 'Profile' },
     ];

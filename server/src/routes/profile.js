@@ -4,6 +4,7 @@ const User = require('../models/User');
 const Badge = require('../models/Badge');
 const UserAchievement = require('../models/UserAchievement');
 const { getStreakInfo } = require('../services/streakService');
+const { getAllBadgesWithStatus, getUserBadges } = require('../services/milestoneService');
 
 const router = express.Router();
 
@@ -142,6 +143,23 @@ router.put('/update', authMiddleware, async (req, res) => {
   } catch (error) {
     console.error('Update Profile Error:', error);
     res.status(500).json({ error: 'Failed to update profile' });
+  }
+});
+
+// GET /profile/badges - Get all milestone badges with unlock status
+router.get('/badges', authMiddleware, async (req, res) => {
+  try {
+    const allBadges = await getAllBadgesWithStatus(req.userId);
+    const unlockedBadges = await getUserBadges(req.userId);
+
+    res.json({
+      totalBadges: allBadges.length,
+      unlockedCount: unlockedBadges.length,
+      badges: allBadges
+    });
+  } catch (error) {
+    console.error('Fetch Badges Error:', error);
+    res.status(500).json({ error: 'Failed to fetch badges' });
   }
 });
 

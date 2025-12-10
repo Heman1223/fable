@@ -11,6 +11,7 @@ import AddFable from './pages/AddFable';
 import Fables from './pages/Fables';
 import Profile from './pages/Profile';
 import Recommendations from './pages/Recommendations';
+import Badges from './pages/Badges';
 
 // Protected Route wrapper
 const ProtectedRoute = ({ children }) => {
@@ -99,6 +100,12 @@ function App() {
             <Route path="/recommendations" element={
               <ProtectedRoute>
                 <Layout><Recommendations /></Layout>
+              </ProtectedRoute>
+            } />
+
+            <Route path="/badges" element={
+              <ProtectedRoute>
+                <Layout><Badges /></Layout>
               </ProtectedRoute>
             } />
 

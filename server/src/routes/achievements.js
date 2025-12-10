@@ -7,8 +7,18 @@ const { classifyAchievement } = require('../services/aiClassifier');
 const { createBadge } = require('../services/badgeService');
 const { calculateXP, addXPToUser } = require('../services/xpService');
 const { updateStreak } = require('../services/streakService');
+const { checkAndAwardMilestones } = require('../services/milestoneService');
 
 const router = express.Router();
+
+// Helper function to get stats for milestone checking
+const getUserStats = async (userId) => {
+  const fableCount = await UserAchievement.countDocuments({ userId });
+  const legendaryCount = await UserAchievement.countDocuments({ userId, globalRarity: 'Legendary' });
+  const user = await User.findById(userId);
+  const level = user ? Math.floor(Math.sqrt(user.totalXp / 50)) + 1 : 1;
+  return { fableCount, legendaryCount, level };
+};
 
 // POST /achievements/submit
 router.post('/submit', authMiddleware, async (req, res) => {
@@ -56,13 +66,19 @@ router.post('/submit', authMiddleware, async (req, res) => {
     // Step 5: Update streak
     const streakInfo = await updateStreak(req.userId);
 
+    // Step 6: Check for milestone badges
+    const stats = await getUserStats(req.userId);
+    stats.currentStreak = streakInfo.currentStreak;
+    const newMilestoneBadges = await checkAndAwardMilestones(req.userId, stats);
+
     res.status(201).json({
       message: 'Achievement submitted successfully',
       achievement: userAchievement,
       badge: badge,
       xpEarned,
       totalXp,
-      streak: streakInfo.currentStreak
+      streak: streakInfo.currentStreak,
+      newMilestoneBadges: newMilestoneBadges
     });
   } catch (error) {
     console.error('Submit Achievement Error:', error);
@@ -122,13 +138,19 @@ router.post('/quick-add', authMiddleware, async (req, res) => {
     // Update streak
     const streakInfo = await updateStreak(req.userId);
 
+    // Check for milestone badges
+    const stats = await getUserStats(req.userId);
+    stats.currentStreak = streakInfo.currentStreak;
+    const newMilestoneBadges = await checkAndAwardMilestones(req.userId, stats);
+
     res.status(201).json({
       message: 'Fable added successfully',
       achievement: userAchievement,
       badge: badge,
       xpEarned,
       totalXp,
-      streak: streakInfo.currentStreak
+      streak: streakInfo.currentStreak,
+      newMilestoneBadges: newMilestoneBadges
     });
   } catch (error) {
     console.error('Quick Add Achievement Error:', error);

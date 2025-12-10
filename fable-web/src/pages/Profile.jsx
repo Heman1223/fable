@@ -1,18 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import BadgeCard from '../components/BadgeCard';
+import { profileAPI } from '../api';
 import Button from '../components/Button';
 import { colors } from '../utils/colors';
 
 const Profile = () => {
   const { user, logout, refreshUser } = useAuth();
   const [badges, setBadges] = useState([]);
+  const [loadingBadges, setLoadingBadges] = useState(true);
 
   useEffect(() => {
-    if (user) {
-      setBadges(user.badges || []);
+    fetchBadges();
+  }, []);
+
+  const fetchBadges = async () => {
+    try {
+      const response = await profileAPI.getBadges();
+      const unlockedBadges = (response.data.badges || []).filter(b => b.unlocked);
+      setBadges(unlockedBadges);
+    } catch (err) {
+      console.error('Failed to load badges:', err);
+    } finally {
+      setLoadingBadges(false);
     }
-  }, [user]);
+  };
 
   // Use API-provided values or calculate fallback
   const level = user?.level || Math.floor((user?.totalXp || 0) / 100) + 1;
@@ -22,6 +33,14 @@ const Profile = () => {
 
   const getInitial = (name) => {
     return name ? name.charAt(0).toUpperCase() : 'U';
+  };
+
+  const rarityColors = {
+    Common: colors.common,
+    Uncommon: colors.uncommon,
+    Rare: colors.rare,
+    Epic: colors.epic,
+    Legendary: colors.legendary,
   };
 
   return (
@@ -237,7 +256,7 @@ const Profile = () => {
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
             }}>
-              Badges & Awards
+              Badges
             </h2>
             <div style={{
               flex: 1,
@@ -247,14 +266,57 @@ const Profile = () => {
             }} />
           </div>
 
-          {badges.length > 0 ? (
+          {loadingBadges ? (
+            <div style={{ textAlign: 'center', padding: '40px' }}>
+              <div style={{
+                width: '40px',
+                height: '40px',
+                margin: '0 auto',
+                border: `3px solid ${colors.border}`,
+                borderTop: `3px solid ${colors.primary}`,
+                borderRadius: '50%',
+                animation: 'spin 1s linear infinite',
+              }} />
+            </div>
+          ) : badges.length > 0 ? (
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-              gap: '24px',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
+              gap: '16px',
             }}>
               {badges.map((badge, index) => (
-                <BadgeCard key={badge._id || index} badge={badge} />
+                <div
+                  key={badge.id || index}
+                  style={{
+                    background: colors.glass,
+                    backdropFilter: 'blur(20px)',
+                    borderRadius: '16px',
+                    padding: '20px',
+                    border: `2px solid ${rarityColors[badge.rarity] || colors.border}`,
+                    boxShadow: `0 4px 20px ${rarityColors[badge.rarity]}30`,
+                    textAlign: 'center',
+                  }}
+                >
+                  <div style={{ fontSize: '40px', marginBottom: '8px' }}>
+                    {badge.icon}
+                  </div>
+                  <h4 style={{
+                    margin: '0 0 4px 0',
+                    fontSize: '14px',
+                    fontWeight: '700',
+                    color: colors.textPrimary,
+                  }}>
+                    {badge.name}
+                  </h4>
+                  <span style={{
+                    fontSize: '10px',
+                    color: rarityColors[badge.rarity] || colors.textSecondary,
+                    fontWeight: '600',
+                    textTransform: 'uppercase',
+                  }}>
+                    {badge.rarity}
+                  </span>
+                </div>
               ))}
             </div>
           ) : (
@@ -287,7 +349,7 @@ const Profile = () => {
                 color: colors.textSecondary,
                 fontSize: '16px',
               }}>
-                Complete achievements to earn badges and awards!
+                Add fables to unlock milestone badges!
               </p>
             </div>
           )}
@@ -298,6 +360,9 @@ const Profile = () => {
         @keyframes shine {
           0% { transform: translateX(-100%); }
           100% { transform: translateX(200%); }
+        }
+        @keyframes spin {
+          to { transform: rotate(360deg); }
         }
       `}</style>
     </div>

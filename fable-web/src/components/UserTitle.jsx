@@ -8,7 +8,7 @@ const UserTitle = ({ level, totalXp, achievements }) => {
 
         // Special titles based on achievements
         if (achievementCount >= 100) {
-            return { title: 'Legend', color: colors.legendary, icon: '◆' };
+            return { title: 'Mythic', color: colors.legendary, icon: '✦' };
         }
         if (achievementCount >= 50) {
             return { title: 'Elite Achiever', color: colors.epic, icon: '◈' };
@@ -17,24 +17,24 @@ const UserTitle = ({ level, totalXp, achievements }) => {
             return { title: 'Rising Star', color: colors.rare, icon: '★' };
         }
 
-        // Titles based on level
-        if (level >= 20) {
-            return { title: 'Master', color: colors.legendary, icon: '◆' };
+        // Titles based on level milestones (10, 20, 30, 40, 50)
+        if (level >= 50) {
+            return { title: 'Legend', color: colors.legendary, icon: '◆' };
         }
-        if (level >= 15) {
-            return { title: 'Expert', color: colors.epic, icon: '◈' };
+        if (level >= 40) {
+            return { title: 'Grandmaster', color: colors.legendary, icon: '◆' };
+        }
+        if (level >= 30) {
+            return { title: 'Master', color: colors.epic, icon: '◈' };
+        }
+        if (level >= 20) {
+            return { title: 'Champion', color: colors.epic, icon: '◈' };
         }
         if (level >= 10) {
-            return { title: 'Veteran', color: colors.rare, icon: '◇' };
-        }
-        if (level >= 5) {
-            return { title: 'Apprentice', color: colors.uncommon, icon: '○' };
-        }
-        if (level >= 2) {
-            return { title: 'Beginner', color: colors.common, icon: '•' };
+            return { title: 'Warrior', color: colors.rare, icon: '◇' };
         }
 
-        return { title: 'Newcomer', color: colors.textSecondary, icon: '◦' };
+        return { title: 'Apprentice', color: colors.uncommon, icon: '○' };
     };
 
     const titleInfo = getTitleInfo();
